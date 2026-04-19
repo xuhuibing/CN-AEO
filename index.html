@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关务AEO认证稽核系统 - 企业版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: #f1f5f9;
+            color: #334155;
+        }
+        
+        .business-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+            border-bottom: 3px solid #b45309;
+        }
+        
+        .nav-sidebar {
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.04);
+        }
+        
+        .nav-item {
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: #f8fafc;
+            border-left-color: #cbd5e1;
+        }
+        
+        .nav-item.active {
+            background: #f1f5f9;
+            border-left-color: #b45309;
+            color: #1e3a5f;
+            font-weight: 600;
+        }
+        
+        .card-business {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+        
+        .card-business:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #cbd5e1;
+        }
+        
+        .btn-primary {
+            background: #1e3a5f;
+            color: white;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #2c5282;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.3);
+        }
+        
+        .btn-accent {
+            background: #b45309;
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background: #92400e;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+        }
+        
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(#1e3a5f calc(var(--score) * 1%), #e2e8f0 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .score-circle::before {
+            content: '';
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        .score-text {
+            position: relative;
+            z-index: 1;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e3a5f;
+        }
+        
+        .dimension-card {
+            border-left: 4px solid #1e3a5f;
+        }
+        
+        .dimension-card.finance { border-left-color: #059669; }
+        .dimension-card.compliance { border-left-color: #7c3aed; }
+        .dimension-card.security { border-left-color: #b45309; }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e3a5f 0%, #2c5282 100%);
+            transition: width 0.5s ease;
+        }
+        
+        .assessment-question {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .module-content {
+            display: none;
+        }
+        
+        .module-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .timeline-line {
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e2e8f0;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 20px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <!-- 商务风格顶部导航 -->
+    <header class="business-header text-white h-16 fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6">
+        <div class="flex items-center space-x-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-white/10 rounded flex items-center justify-center border border-white/20">
+                    <i class="fas fa-shield-alt text-amber-500 text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-wide">关务AEO认证稽核系统</h1>
+                    <p class="text-xs text-slate-400">Trade Compliance Management System</p>
+                </div>
+            </div>
+            <div class="h-8 w-px bg-white/20"></div>
+            <div class="flex items-center space-x-3">
+                <span class="text-sm text-slate-300">法人主体:</span>
+                <select id="legalEntitySelect" class="bg-slate-800/50 border border-slate-600 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500 text-white min-w-[240px]">
+                    <option value="entity1">集团总部 - 上海XX进出口有限公司</option>
+                    <option value="entity2">深圳分公司 - 华南物流中心</option>
+                    <option value="entity3">宁波子公司 - 宁波XX贸易有限公司</option>
+                </select>
+                <button onclick="switchEntity()" class="text-amber-500 hover:text-amber-400 transition-colors p-2">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-6">
+            <div class="flex items-center space-x-2 text-sm text-slate-300">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                <span>系统运行正常</span>
+            </div>
+            <div class="flex items-center space-x-3 text-sm border-l border-white/20 pl-6">
+                <i class="fas fa-user-circle text-slate-300 text-lg"></i>
+                <span class="text-slate-200">关务经理</span>
+                <span class="text-slate-400">|</span>
+                <span class="text-amber-500 font-medium">高级认证企业</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 侧边导航 -->
+    <aside class="nav-sidebar fixed left-0 top-16 bottom-0 w-64 z-40 overflow-y-auto">
+        <div class="p-6">
+            <div class="mb-8 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">认证状态</span>
+                    <span class="status-badge bg-amber-100 text-amber-800 border border-amber-200">
+                        <i class="fas fa-crown mr-1.5 text-xs"></i>高级认证
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-600">综合合规度</span>
+                        <span class="font-bold text-slate-800" id="navComplianceScore">--</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="navProgressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500">下次复核: 2028年4月1日</p>
+            </div>
+
+            <nav class="space-y-1">
+                <button onclick="showModule('dashboard')" class="nav-item active w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-home w-5 text-center"></i>
+                    <span>系统首页</span>
+                </button>
+                
+                <div class="pt-4 pb-2 px-4">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">核心业务</p>
+                </div>
+                
+                <button onclick="showModule('enterprise')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-building w-5 text-center"></i>
+                    <span>企业介绍</span>
+                    <span class="ml-auto text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">BI</span>
+                </button>
+                
+                <button onclick="showModule('laws')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-gavel w-5 text-center"></i>
+                    <span>法律法规</span>
+                    <span class="ml-auto text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded border border-red-200">5</span>
+                </button>
+                
+                <button onclick="showModule('standards')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-clipboard-check w-5 text-center"></i>
+                    <span>认证标准</span>
+                    <span class="ml-auto text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">双轨</span>
+                </button>
+                
+                <button onclick="showModule('assessment')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-question-circle w-5 text-center"></i>
+                    <span>合规自评</span>
+                    <span class="ml-auto text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded border border-amber-200">问卷</span>
+                </button>
+                
+                <button onclick="showModule('supplier')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-search w-5 text-center"></i>
+                    <span>供应商信用</span>
+                    <span class="ml-auto text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded border border-blue-200">NEW</span>
+                </button>
+                
+                <button onclick="showModule('tasks')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-tasks w-5 text-center"></i>
+                    <span>任务管理</span>
+                    <span class="ml-auto text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">3级</span>
+                </button>
+                
+                <button onclick="showModule('audit')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-search w-5 text-center"></i>
+                    <span>内部审计</span>
+                    <span class="ml-auto text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">双类</span>
+                </button>
+                
+                <button onclick="showModule('documents')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-folder-open w-5 text-center"></i>
+                    <span>制度文件</span>
+                </button>
+                
+                <button onclick="showModule('training')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-r-lg text-sm text-slate-600">
+                    <i class="fas fa-graduation-cap w-5 text-center"></i>
+                    <span>培训中心</span>
+                    <span class="ml-auto text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">上传</span>
+                </button>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="ml-64 mt-16 p-8 min-h-screen bg-slate-50">
+        
+        <!-- 模块1: 系统首页 -->
+        <div id="dashboard" class="module-content active">
+            <div class="mb-8 flex justify-between items-end">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">系统概览</h2>
+                    <p class="text-slate-500 text-sm mt-1">基于海关总署令第282号 (2026年4月1日施行) 及配套公告</p>
+                </div>
+                <div class="text-sm text-slate-500">
+                    最后更新: <span class="font-medium text-slate-700">2026-04-13</span>
+                </div>
+            </div>
+
+            <!-- 合规评分卡片 -->
+            <div class="card-business rounded-lg p-6 mb-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-pie text-slate-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">企业合规自评得分</h3>
+                            <p class="text-sm text-slate-500">基于内部评估问卷计算，非海关官方评分</p>
+                        </div>
+                    </div>
+                    <button onclick="navigateTo('assessment')" class="btn-primary px-4 py-2 rounded-lg text-sm flex items-center space-x-2">
+                        <i class="fas fa-redo-alt"></i>
+                        <span>重新评估</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
+                    <div class="flex flex-col items-center">
+                        <div class="score-circle mb-3" id="mainScoreCircle" style="--score: 0">
+                            <span class="score-text" id="mainScoreText">--</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-600">综合合规得分</p>
+                        <p class="text-xs text-slate-400 mt-1">满分100分</p>
+                    </div>
+                    
+                    <div class="md:col-span-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="dimension-card bg-white p-4 rounded-lg border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-slate-600">内部控制</span>
+                                <i class="fas fa-sitemap text-slate-400"></i>
+                            </div>
+                            <p class="text-2xl font-bold text-slate-800 mb-1" id="scoreInternal">--</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="barInternal" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dimension-card finance bg-white p-4 rounded-lg border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-slate-600">财务状况</span>
+                                <i class="fas fa-chart-line text-emerald-500"></i>
+                            </div>
+                            <p class="text-2xl font-bold text-slate-800 mb-1" id="scoreFinance">--</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-emerald-500" id="barFinance" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dimension-card compliance bg-white p-4 rounded-lg border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-slate-600">守法规范</span>
+                                <i class="fas fa-balance-scale text-violet-500"></i>
+                            </div>
+                            <p class="text-2xl font-bold text-slate-800 mb-1" id="scoreCompliance">--</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-violet-500" id="barCompliance" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dimension-card security bg-white p-4 rounded-lg border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-slate-600">贸易安全</span>
+                                <i class="fas fa-shield-alt text-amber-600"></i>
+                            </div>
+                            <p class="text-2xl font-bold text-slate-800 mb-1" id="scoreSecurity">--</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-amber-600" id="barSecurity" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start space-x-3">
+                    <i class="fas fa-exclamation-triangle text-amber-600 mt-0.5"></i>
+                    <div class="text-sm">
+                        <p class="font-medium text-amber-900">重要提示</p>
+                        <p class="text-amber-800 mt-1">本评分为企业内部自评结果，仅供参考。最终认证结果以海关实地认证为准。建议每季度进行一次内部自评。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 card-business rounded-lg p-6">
+                    <h3 class="font-bold text-slate-800 mb-4 flex items-center">
+                        <i class="fas fa-clock-rotate-left text-slate-500 mr-2"></i>
+                        近期动态
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3 p-3 bg-slate-50 rounded-lg border-l-4 border-blue-500">
+                            <div class="flex-1">
+                                <p class="font-medium text-slate-800 text-sm">海关总署令第282号正式施行</p>
+                                <p class="text-xs text-slate-500 mt-1">2026-04-01 · 信用管理办法新规开始执行</p>
+                            </div>
+                            <span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded border border-red-200">重要</span>
+                        </div>
+                        <div class="flex items-start space-x-3 p-3 bg-slate-50 rounded-lg border-l-4 border-amber-500">
+                            <div class="flex-1">
+                                <p class="font-medium text-slate-800 text-sm">季度合规自评待完成</p>
+                                <p class="text-xs text-slate-500 mt-1">2026-04-13 · 第一季度内部评估</p>
+                            </div>
+                            <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded border border-amber-200">待办</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-business rounded-lg p-6">
+                    <h3 class="font-bold text-slate-800 mb-4">快捷操作</h3>
+                    <div class="space-y-3">
+                        <button onclick="navigateTo('assessment')" class="w-full p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-left flex items-center space-x-3 transition-colors group">
+                            <div class="w-8 h-8 bg-blue-100 rounded flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+                                <i class="fas fa-clipboard-check text-blue-600 text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-slate-700 text-sm">开始合规自评</p>
+                                <p class="text-xs text-slate-500">基于AEO标准评估</p>
+                            </div>
+                            <i class="fas fa-chevron-right text-slate-400 text-xs"></i>
+                        </button>
+                        
+                        <button onclick="navigateTo('supplier')" class="w-full p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-left flex items-center space-x-3 transition-colors group">
+                            <div class="w-8 h-8 bg-amber-100 rounded flex items-center justify-center group-hover:bg-amber-200 transition-colors">
+                                <i class="fas fa-search text-amber-600 text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-slate-700 text-sm">查询供应商信用</p>
+                                <p class="text-xs text-slate-500">信用中国+海关公示</p>
+                            </div>
+                            <i class="fas fa-chevron-right text-slate-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块2: 企业介绍 -->
+        <div id="enterprise" class="module-content">
+            <div class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">企业介绍与BI分析</h2>
+                    <p class="text-slate-500 text-sm">企业基础信息维护及进出口数据分析</p>
+                </div>
+                <button onclick="editEnterprise()" class="btn-primary px-4 py-2 rounded-lg text-sm flex items-center space-x-2">
+                    <i class="fas fa-edit"></i>
+                    <span>编辑信息</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="lg:col-span-2 card-business rounded-lg p-6">
+                    <h3 class="font-bold text-slate-800 mb-4">企业基本信息</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <p class="text-xs text-slate-500 mb-1">企业名称</p>
+                            <p class="font-semibold text-slate-800">上海XX进出口有限公司</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <p class="text-xs text-slate-500 mb-1">统一社会信用代码</p>
+                            <p class="font-semibold text-slate-800">91310000XXXXXXXXXX</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <p class="text-xs text-slate-500 mb-1">海关注册编码</p>
+                            <p class="font-semibold text-slate-800">311XXXXXXXX</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <p class="text-xs text-slate-500 mb-1">企业类型</p>
+                            <p class="font-semibold text-slate-800">进出口货物收发货人</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <p class="text-xs text-slate-500 mb-2">企业简介</p>
+                        <div class="p-4 bg-slate-50 rounded-lg text-sm text-slate-700 leading-relaxed" id="enterpriseDesc">
+                            本公司成立于2010年，是一家专业从事电子产品进出口的贸易企业。公司总部位于上海浦东新区，在深圳、宁波设有分支机构。2021年通过海关高级认证，成为AEO企业。公司年进出口额超过2亿美元，业务覆盖欧美、东南亚等58个国家和地区。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-business rounded-lg p-6">
+                    <h3 class="font-bold text-slate-800 mb-4">关键联系人</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user-tie text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-slate-800">法定代表人</p>
+                                <p class="text-sm text-slate-500">王某某</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg">
+                            <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-calculator text-emerald-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-slate-800">财务负责人</p>
+                                <p class="text-sm text-slate-500">李某某</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-shipping-fast text-purple-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-slate-800">关务负责人</p>
+                                <p class="text-sm text-slate-500">张某某</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-business rounded-lg p-6">
+                <h3 class="font-bold text-slate-800 mb-6">进出口数据BI分析</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <canvas id="tradeChart" width="400" height="200"></canvas>
+                    </div>
+                    <div>
+                        <canvas id="countryChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-4 mt-6">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <p class="text-2xl font-bold text-blue-600">¥2.4亿</p>
+                        <p class="text-xs text-slate-600">2025年进出口总额</p>
+                    </div>
+                    <div class="text-center p-4 bg-emerald-50 rounded-lg">
+                        <p class="text-2xl font-bold text-emerald-600">+15.3%</p>
+                        <p class="text-xs text-slate-600">同比增长</p>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 rounded-lg">
+                        <p class="text-2xl font-bold text-purple-600">1,240</p>
+                        <p class="text-xs text-slate-600">报关单数</p>
+                    </div>
+                    <div class="text-center p-4 bg-amber-50 rounded-lg">
+                        <p class="text-2xl font-bold text-amber-600">3.2%</p>
+                        <p class="text-xs text-slate-600">查验率</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块3: 法律法规 -->
+        <div id="laws" class="module-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">法律法规库</h2>
+                <p class="text-slate-500 text-sm">链接海关总署政务公开平台，集成核心法规文件</p>
+            </div>
+
+            <div class="card-business rounded-lg p-6 mb-6 bg-gradient-to-r from-slate-800 to-slate-700 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center border border-white/20">
+                            <i class="fas fa-landmark text-amber-400 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">海关总署政务公开平台</h3>
+                            <p class="text-slate-300 text-sm">查看最新政策文件及公告</p>
+                        </div>
+                    </div>
+                    <a href="http://www.customs.gov.cn/customs/302249/2480148/index.html" target="_blank" class="btn-accent px-6 py-2 rounded-lg flex items-center space-x-2 hover:bg-amber-600 transition-colors">
+                        <span>访问官网</span>
+                        <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-star text-amber-500 mr-2"></i>
+                            核心法规文件
+                        </h3>
+                        <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded border border-slate-200">系统预置</span>
+                    </div>
+
+                    <div class="card-business rounded-lg p-5 border-l-4 border-red-500">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <h4 class="font-bold text-slate-800">海关总署令第282号</h4>
+                                    <span class="status-badge bg-red-100 text-red-700 border border-red-200">核心</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mb-3">《中华人民共和国海关注册登记和备案企业信用管理办法》</p>
+                                <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                    <span><i class="far fa-calendar mr-1"></i>2026-01-13 公布</span>
+                                    <span><i class="far fa-calendar-check mr-1"></i>2026-04-01 施行</span>
+                                    <span class="text-emerald-600 font-medium"><i class="fas fa-check-circle mr-1"></i>现行有效</span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="viewLawDetail('282')" class="p-2 text-slate-400 hover:text-slate-600 transition-colors" title="查看详情">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="p-2 text-slate-400 hover:text-slate-600 transition-colors" title="下载PDF">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-business rounded-lg p-5 border-l-4 border-blue-500">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <h4 class="font-bold text-slate-800">海关总署公告2026年第34号</h4>
+                                    <span class="status-badge bg-blue-100 text-blue-700 border border-blue-200">标准</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mb-3">关于公布《海关高级认证企业标准》《海关认证企业标准》的公告（双轨制标准）</p>
+                                <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                    <span><i class="far fa-calendar mr-1"></i>2026-03-30 发布</span>
+                                    <span class="text-emerald-600 font-medium"><i class="fas fa-check-circle mr-1"></i>现行有效</span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="p-2 text-slate-400 hover:text-slate-600 transition-colors">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="p-2 text-slate-400 hover:text-slate-600 transition-colors">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-business rounded-lg p-5 border-l-4 border-amber-500">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <h4 class="font-bold text-slate-800">海关总署公告2026年第35号</h4>
+                                    <span class="status-badge bg-amber-100 text-amber-700 border border-amber-200">复核</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mb-3">关于实施高级认证企业简易复核的公告</p>
+                                <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                    <span><i class="far fa-calendar mr-1"></i>2026-03-30 发布</span>
+                                    <span class="text-emerald-600 font-medium"><i class="fas fa-check-circle mr-1"></i>现行有效</span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="p-2 text-slate-400 hover:text-slate-600 transition-colors">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="p-2 text-slate-400 hover:text-slate-600 transition-colors">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 flex items-center">
+                                <i class="fas fa-folder-open text-slate-500 mr-2"></i>
+                                自定义上传文件
+                            </h3>
+                            <button onclick="uploadCustomLaw()" class="text-sm text-blue-600 hover:text-blue-800 flex items-center">
+                                <i class="fas fa-plus mr-1"></i> 上传文件
+                            </button>
+                        </div>
+                        <div id="customLawsList" class="space-y-3">
+                            <div class="card-business rounded-lg p-4 flex items-center justify-between group">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-red-50 rounded flex items-center justify-center">
+                                        <i class="fas fa-file-pdf text-red-500"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-slate-700 text-sm">进出口食品安全管理办法（海关总署令第249号）</p>
+                                        <p class="text-xs text-slate-500">上传时间: 2026-02-15 | 自定义文件</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button class="p-1.5 text-slate-400 hover:text-blue-600">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteCustomLaw(this)" class="p-1.5 text-slate-400 hover:text-red-600">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="card-business rounded-lg p-4">
+                        <h4 class="font-bold text-slate-800 mb-3 text-sm">外部链接</h4>
+                        <div class="space-y-2">
+                            <a href="http://www.customs.gov.cn/customs/302249/2480148/index.html" target="_blank" class="flex items-center p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors group">
+                                <i class="fas fa-external-link-alt text-slate-400 mr-3 group-hover:text-blue-600"></i>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-slate-700">海关总署政务公开</p>
+                                    <p class="text-xs text-slate-500">官方政策文件库</p>
+                                </div>
+                            </a>
+                            <a href="http://www.customs.gov.cn/" target="_blank" class="flex items-center p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors group">
+                                <i class="fas fa-home text-slate-400 mr-3 group-hover:text-blue-600"></i>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-slate-700">海关总署官网</p>
+                                    <p class="text-xs text-slate-500">www.customs.gov.cn</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card-business rounded-lg p-4 bg-amber-50 border border-amber-200">
+                        <h4 class="font-bold text-amber-900 mb-2 text-sm flex items-center">
+                            <i class="fas fa-lightbulb text-amber-600 mr-2"></i>
+                            法规更新提示
+                        </h4>
+                        <p class="text-xs text-amber-800 leading-relaxed">
+                            2026年4月1日起，海关总署令第282号正式施行，原237号令废止。请及时更新企业内部制度，确保符合新办法要求。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块4: 认证标准（详细版） -->
+        <div id="standards" class="module-content">
+            <div class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">认证标准管理</h2>
+                    <p class="text-slate-500 text-sm">双轨制标准体系：高级认证企业 vs 认证企业</p>
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="switchStandardType('advanced')" id="stdBtnAdvanced" class="px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-medium transition-all shadow-md">
+                        高级认证企业标准
+                    </button>
+                    <button onclick="switchStandardType('certified')" id="stdBtnCertified" class="px-4 py-2 bg-white text-slate-600 border border-slate-300 rounded-lg text-sm font-medium transition-all hover:bg-slate-50">
+                        认证企业标准
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6" id="standardsContainer">
+                <!-- 动态加载标准内容 -->
+            </div>
+        </div>
+
+        <!-- 模块5: 合规自评（完整问卷版） -->
+        <div id="assessment" class="module-content">
+            <div class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">AEO合规自评问卷</h2>
+                    <p class="text-slate-500 text-sm">按照海关高级认证企业标准四大维度进行自我评估</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span class="text-sm text-slate-500">评估类型:</span>
+                    <select id="assessmentType" onchange="switchAssessmentType()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-slate-500 bg-white">
+                        <option value="advanced">高级认证企业标准</option>
+                        <option value="certified">认证企业标准</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div class="lg:col-span-3 space-y-6" id="questionnaireContainer">
+                    <!-- 动态加载问卷内容 -->
+                </div>
+
+                <div class="lg:col-span-1">
+                    <div class="sticky top-24 space-y-4">
+                        <div class="card-business rounded-lg p-4">
+                            <h4 class="font-bold text-slate-800 mb-3">评估进度</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-slate-600">内部控制</span>
+                                        <span class="font-medium" id="progressInternal">0/8</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="progressBarInternal" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-slate-600">财务状况</span>
+                                        <span class="font-medium" id="progressFinance">0/4</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill bg-emerald-500" id="progressBarFinance" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-slate-600">守法规范</span>
+                                        <span class="font-medium" id="progressCompliance">0/6</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill bg-violet-500" id="progressBarCompliance" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-slate-600">贸易安全</span>
+                                        <span class="font-medium" id="progressSecurity">0/8</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill bg-amber-600" id="progressBarSecurity" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-business rounded-lg p-4 bg-slate-800 text-white">
+                            <h4 class="font-bold mb-2">预估得分</h4>
+                            <p class="text-3xl font-bold text-amber-400 mb-1" id="estimatedScore">0</p>
+                            <p class="text-xs text-slate-400">完成所有题目后自动计算</p>
+                        </div>
+
+                        <button onclick="submitAssessment()" class="w-full btn-primary py-3 rounded-lg font-medium shadow-lg">
+                            提交评估结果
+                        </button>
+                        
+                        <button onclick="resetAssessment()" class="w-full py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 text-sm">
+                            重置问卷
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块6: 供应商信用 -->
+        <div id="supplier" class="module-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">供应商信用查询</h2>
+                <p class="text-slate-500 text-sm">对接信用中国及海关企业信息公示平台，核验贸易伙伴资质</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="lg:col-span-2">
+                    <div class="card-business rounded-lg p-6">
+                        <div class="flex space-x-4 mb-6">
+                            <div class="flex-1">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">企业名称 / 统一社会信用代码</label>
+                                <div class="flex space-x-2">
+                                    <input type="text" id="supplierQuery" placeholder="请输入企业全称或18位信用代码" 
+                                        class="flex-1 border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500">
+                                    <button onclick="querySupplier()" class="btn-primary px-6 py-2.5 rounded-lg flex items-center space-x-2">
+                                        <i class="fas fa-search"></i>
+                                        <span>查询</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-certificate text-red-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">信用中国</h4>
+                                        <p class="text-xs text-slate-500">国家公共信用信息公示</p>
+                                    </div>
+                                </div>
+                                <a href="https://www.creditchina.gov.cn/" target="_blank" class="block w-full py-2 bg-white border border-slate-300 rounded text-center text-sm text-slate-600 hover:bg-slate-50 hover:border-slate-400 transition-all">
+                                    <i class="fas fa-external-link-alt mr-1"></i> 访问平台
+                                </a>
+                            </div>
+
+                            <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-building text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">海关企业信息公示</h4>
+                                        <p class="text-xs text-slate-500">海关信用等级及处罚公示</p>
+                                    </div>
+                                </div>
+                                <a href="http://credit.customs.gov.cn/" target="_blank" class="block w-full py-2 bg-white border border-slate-300 rounded text-center text-sm text-slate-600 hover:bg-slate-50 hover:border-slate-400 transition-all">
+                                    <i class="fas fa-external-link-alt mr-1"></i> 访问平台
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="supplierResult" class="hidden">
+                            <div class="border-t border-slate-200 pt-6">
+                                <h4 class="font-bold text-slate-800 mb-4 flex items-center">
+                                    <i class="fas fa-file-lines text-slate-500 mr-2"></i>
+                                    查询结果: <span class="ml-2 text-blue-600">上海XX物流有限公司</span>
+                                </h4>
+                                
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+                                        <p class="text-xs text-emerald-600 mb-1">信用中国状态</p>
+                                        <p class="font-bold text-emerald-800 flex items-center">
+                                            <i class="fas fa-check-circle mr-2"></i> 无失信记录
+                                        </p>
+                                    </div>
+                                    <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                        <p class="text-xs text-blue-600 mb-1">海关信用等级</p>
+                                        <p class="font-bold text-blue-800 flex items-center">
+                                            <i class="fas fa-crown mr-2 text-amber-500"></i> 高级认证企业
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between py-2 border-b border-slate-100">
+                                        <span class="text-slate-500">统一社会信用代码</span>
+                                        <span class="font-medium text-slate-800">91310000XXXXXXXXXX</span>
+                                    </div>
+                                    <div class="flex justify-between py-2 border-b border-slate-100">
+                                        <span class="text-slate-500">海关注册编码</span>
+                                        <span class="font-medium text-slate-800">312XXXXXXXX</span>
+                                    </div>
+                                    <div class="flex justify-between py-2 border-b border-slate-100">
+                                        <span class="text-slate-500">认证有效期至</span>
+                                        <span class="font-medium text-slate-800">2028-03-31</span>
+                                    </div>
+                                    <div class="flex justify-between py-2">
+                                        <span class="text-slate-500">最近处罚记录</span>
+                                        <span class="font-medium text-emerald-600">无 (近3年)</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 flex space-x-2">
+                                    <button class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 rounded text-sm text-slate-700 transition-colors">
+                                        <i class="fas fa-save mr-1"></i> 保存至供应商库
+                                    </button>
+                                    <button class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 rounded text-sm text-slate-700 transition-colors">
+                                        <i class="fas fa-file-export mr-1"></i> 导出信用报告
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="card-business rounded-lg p-4">
+                        <h4 class="font-bold text-slate-800 mb-3 text-sm">查询历史</h4>
+                        <div class="space-y-2">
+                            <div class="p-3 bg-slate-50 rounded border border-slate-200 text-sm">
+                                <p class="font-medium text-slate-700">深圳XX供应链有限公司</p>
+                                <p class="text-xs text-slate-500 mt-1">查询时间: 2026-04-10</p>
+                                <span class="inline-block mt-2 text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">信用良好</span>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded border border-slate-200 text-sm">
+                                <p class="font-medium text-slate-700">宁波YY报关行</p>
+                                <p class="text-xs text-slate-500 mt-1">查询时间: 2026-04-08</p>
+                                <span class="inline-block mt-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">认证企业</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-business rounded-lg p-4 bg-amber-50 border border-amber-200">
+                        <h4 class="font-bold text-amber-900 mb-2 text-sm flex items-center">
+                            <i class="fas fa-exclamation-triangle text-amber-600 mr-2"></i>
+                            贸易安全提示
+                        </h4>
+                        <p class="text-xs text-amber-800 leading-relaxed">
+                            根据AEO认证标准，企业需定期评估商业伙伴的安全情况。建议每季度对关键供应商进行信用复查。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块7: 任务管理 -->
+        <div id="tasks" class="module-content">
+            <div class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">任务管理</h2>
+                    <p class="text-slate-500 text-sm">三级审核流程：关务下发 → 业务执行 → 关务初审 → 审计复审</p>
+                </div>
+                <button onclick="createTask()" class="btn-primary px-4 py-2 rounded-lg text-sm flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>新建任务</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="card-business rounded-lg p-4 border-t-4 border-slate-300">
+                    <p class="text-xs text-slate-500 uppercase">待下发</p>
+                    <p class="text-2xl font-bold text-slate-800 mt-1">3</p>
+                </div>
+                <div class="card-business rounded-lg p-4 border-t-4 border-blue-400">
+                    <p class="text-xs text-slate-500 uppercase">执行中</p>
+                    <p class="text-2xl font-bold text-blue-600 mt-1">8</p>
+                </div>
+                <div class="card-business rounded-lg p-4 border-t-4 border-amber-400">
+                    <p class="text-xs text-slate-500 uppercase">初审中</p>
+                    <p class="text-2xl font-bold text-amber-600 mt-1">4</p>
+                </div>
+                <div class="card-business rounded-lg p-4 border-t-4 border-emerald-500">
+                    <p class="text-xs text-slate-500 uppercase">已完成</p>
+                    <p class="text-2xl font-bold text-emerald-600 mt-1">24</p>
+                </div>
+            </div>
+
+            <div class="card-business rounded-lg overflow-hidden">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                            <th class="px-6 py-4 font-semibold text-slate-700">任务编号</th>
+                            <th class="px-6 py-4 font-semibold text-slate-700">任务名称</th>
+                            <th class="px-6 py-4 font-semibold text-slate-700">下发部门</th>
+                            <th class="px-6 py-4 font-semibold text-slate-700">执行部门</th>
+                            <th class="px-6 py-4 font-semibold text-slate-700">当前节点</th>
+                            <th class="px-6 py-4 font-semibold text-slate-700">截止日期</th>
+                            <th class="px-6 py-4 font-semibold text-slate-700">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-medium text-slate-800">TSK-2026-001</td>
+                            <td class="px-6 py-4 text-slate-700">第一季度内部审计资料准备</td>
+                            <td class="px-6 py-4"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">关务部</span></td>
+                            <td class="px-6 py-4">业务一部</td>
+                            <td class="px-6 py-4"><span class="flex items-center text-amber-600"><span class="w-2 h-2 bg-amber-500 rounded-full mr-2 animate-pulse"></span>关务初审</span></td>
+                            <td class="px-6 py-4 text-slate-500">2026-04-20</td>
+                            <td class="px-6 py-4">
+                                <button class="text-blue-600 hover:text-blue-800 mr-3">审核</button>
+                                <button class="text-slate-400 hover:text-slate-600">详情</button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-medium text-slate-800">TSK-2026-002</td>
+                            <td class="px-6 py-4 text-slate-700">供应商贸易安全评估</td>
+                            <td class="px-6 py-4"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">关务部</span></td>
+                            <td class="px-6 py-4">采购部</td>
+                            <td class="px-6 py-4"><span class="flex items-center text-blue-600"><span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>业务执行</span></td>
+                            <td class="px-6 py-4 text-slate-500">2026-04-25</td>
+                            <td class="px-6 py-4">
+                                <button class="text-slate-400 hover:text-slate-600">详情</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 模块8: 内部审计 -->
+        <div id="audit" class="module-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">内部审计管理</h2>
+                <p class="text-slate-500 text-sm">区分进出口审计与持续性符合审计，同步接收企业进出口数据</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="card-business rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-file-import text-blue-600 mr-2"></i>
+                            进出口业务审计
+                        </h3>
+                        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs">对接模块一数据</span>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="p-4 border border-slate-200 rounded-lg hover:border-blue-300 transition-colors cursor-pointer">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-slate-800">2026年第一季度进出口合规审计</h4>
+                                <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs">已完成</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mb-2">审计期间: 2026-01-01 至 2026-03-31</p>
+                            <div class="flex items-center space-x-4 text-xs text-slate-400">
+                                <span>报关单数: 312笔</span>
+                                <span>异常单证: 0笔</span>
+                                <span>合规率: 100%</span>
+                            </div>
+                        </div>
+                        <div class="p-4 border border-slate-200 rounded-lg hover:border-blue-300 transition-colors cursor-pointer">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-slate-800">2025年第四季度进出口合规审计</h4>
+                                <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs">已完成</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mb-2">审计期间: 2025-10-01 至 2025-12-31</p>
+                            <div class="flex items-center space-x-4 text-xs text-slate-400">
+                                <span>报关单数: 298笔</span>
+                                <span>异常单证: 2笔</span>
+                                <span>合规率: 99.3%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="w-full mt-4 py-2 border-2 border-dashed border-slate-300 rounded-lg text-slate-500 hover:border-blue-400 hover:text-blue-600 transition-colors flex items-center justify-center space-x-2">
+                        <i class="fas fa-plus"></i>
+                        <span>新建进出口审计</span>
+                    </button>
+                </div>
+
+                <div class="card-business rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-sync-alt text-purple-600 mr-2"></i>
+                            持续性符合审计
+                        </h3>
+                        <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs">年度/专项</span>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="p-4 border border-slate-200 rounded-lg hover:border-purple-300 transition-colors cursor-pointer">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-slate-800">AEO标准持续性符合专项审计</h4>
+                                <span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-xs">进行中</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mb-2">审计范围: 内部控制、贸易安全、财务状况</p>
+                            <div class="w-full bg-slate-200 rounded-full h-2 mb-2">
+                                <div class="bg-purple-600 h-2 rounded-full" style="width: 65%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-400">
+                                <span>进度: 65%</span>
+                                <span>预计完成: 2026-04-30</span>
+                            </div>
+                        </div>
+                        <div class="p-4 border border-slate-200 rounded-lg hover:border-purple-300 transition-colors cursor-pointer">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-slate-800">2025年度全面符合性审计</h4>
+                                <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs">已完成</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mb-2">审计结论: 符合高级认证企业标准要求</p>
+                            <div class="flex items-center space-x-4 text-xs text-slate-400">
+                                <span>审计人员: 外部事务所</span>
+                                <span>报告编号: AUD-2025-001</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="w-full mt-4 py-2 border-2 border-dashed border-slate-300 rounded-lg text-slate-500 hover:border-purple-400 hover:text-purple-600 transition-colors flex items-center justify-center space-x-2">
+                        <i class="fas fa-plus"></i>
+                        <span>新建持续性审计</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-business rounded-lg p-6">
+                <h3 class="font-bold text-slate-800 mb-4">审计发现问题跟踪</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-200">
+                            <tr>
+                                <th class="px-6 py-3 font-semibold text-slate-700">问题编号</th>
+                                <th class="px-6 py-3 font-semibold text-slate-700">关联审计</th>
+                                <th class="px-6 py-3 font-semibold text-slate-700">问题描述</th>
+                                <th class="px-6 py-3 font-semibold text-slate-700">责任部门</th>
+                                <th class="px-6 py-3 font-semibold text-slate-700">整改期限</th>
+                                <th class="px-6 py-3 font-semibold text-slate-700">状态</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-3 font-medium">ISS-2026-001</td>
+                                <td class="px-6 py-3 text-slate-600">2025Q4进出口审计</td>
+                                <td class="px-6 py-3 text-slate-700">单证归档不及时</td>
+                                <td class="px-6 py-3">业务一部</td>
+                                <td class="px-6 py-3 text-slate-500">2026-02-28</td>
+                                <td class="px-6 py-3"><span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs">已整改</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块9: 制度文件 -->
+        <div id="documents" class="module-content">
+            <div class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">制度文件管理</h2>
+                    <p class="text-slate-500 text-sm">按年份和维度分类管理，财务指标手动录入</p>
+                </div>
+                <div class="flex space-x-2">
+                    <select class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                        <option>2026年</option>
+                        <option>2025年</option>
+                        <option>2024年</option>
+                    </select>
+                    <button onclick="uploadDocument()" class="btn-primary px-4 py-2 rounded-lg text-sm flex items-center space-x-2">
+                        <i class="fas fa-upload"></i>
+                        <span>上传文件</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="card-business rounded-lg p-4 cursor-pointer hover:shadow-md transition-all border-2 border-transparent hover:border-blue-300" onclick="filterDocs('internal')">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-sitemap text-blue-600 text-2xl"></i>
+                        <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">12份</span>
+                    </div>
+                    <h4 class="font-semibold text-slate-800">内部控制制度</h4>
+                    <p class="text-xs text-slate-500 mt-1">组织架构、职责分工、单证控制</p>
+                </div>
+                
+                <div class="card-business rounded-lg p-4 cursor-pointer hover:shadow-md transition-all border-2 border-transparent hover:border-emerald-300" onclick="filterDocs('trade')">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-shield-alt text-emerald-600 text-2xl"></i>
+                        <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs">8份</span>
+                    </div>
+                    <h4 class="font-semibold text-slate-800">贸易安全制度</h4>
+                    <p class="text-xs text-slate-500 mt-1">场所安全、人员安全、货物安全</p>
+                </div>
+                
+                <div class="card-business rounded-lg p-4 cursor-pointer hover:shadow-md transition-all border-2 border-transparent hover:border-purple-300" onclick="filterDocs('finance')">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-chart-line text-purple-600 text-2xl"></i>
+                        <span class="bg-purple-100 text-purple-700 px-2 py-1 rounded text-xs">6份</span>
+                    </div>
+                    <h4 class="font-semibold text-slate-800">财务指标档案</h4>
+                    <p class="text-xs text-slate-500 mt-1">偿债能力、盈利能力指标</p>
+                </div>
+                
+                <div class="card-business rounded-lg p-4 cursor-pointer hover:shadow-md transition-all border-2 border-transparent hover:border-amber-300" onclick="filterDocs('training')">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-graduation-cap text-amber-600 text-2xl"></i>
+                        <span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-xs">15份</span>
+                    </div>
+                    <h4 class="font-semibold text-slate-800">培训记录档案</h4>
+                    <p class="text-xs text-slate-500 mt-1">培训计划、签到表、考核记录</p>
+                </div>
+            </div>
+
+            <div class="card-business rounded-lg p-6" id="financeInputSection">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-800 flex items-center">
+                        <i class="fas fa-calculator text-purple-600 mr-2"></i>
+                        财务指标录入 (2026年Q1)
+                    </h3>
+                    <button onclick="saveFinanceData()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors text-sm">
+                        <i class="fas fa-save mr-1"></i>保存数据
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-4">
+                        <h4 class="font-medium text-slate-700 border-b pb-2">偿债能力指标 (4项)</h4>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">资产负债率 (%)</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 45.2">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">现金比率 (%)</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 32.5">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">经营现金流负债比</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 0.85">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">流动比率 (%)</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 156.3">
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <h4 class="font-medium text-slate-700 border-b pb-2">盈利能力指标 (5项)</h4>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">净利润 (万元)</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 1250">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">营业利润率 (%)</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 18.5">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">毛利率 (%)</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 25.3">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">经营性现金流 (万元)</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 890">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-1">总资产报酬率 (%)</label>
+                            <input type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" placeholder="例: 12.4">
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <h4 class="font-medium text-slate-700 mb-3">录入说明</h4>
+                        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+                            <li>数据来源于经审计的财务报表</li>
+                            <li>生产型企业与非生产型企业资产负债率标准不同</li>
+                            <li>偿债能力、盈利能力各需至少2项达标</li>
+                            <li>数据将用于AEO认证财务状况评估</li>
+                        </ul>
+                        <div class="mt-4 p-3 bg-blue-50 rounded border border-blue-200">
+                            <p class="text-xs text-blue-800">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                依据282号令及34号公告财务标准录入
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块10: 培训中心（带上传端口） -->
+        <div id="training" class="module-content">
+            <div class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">培训中心</h2>
+                    <p class="text-slate-500 text-sm">培训资料管理及上传端口</p>
+                </div>
+                <button onclick="uploadTrainingDoc()" class="btn-primary px-4 py-2 rounded-lg text-sm flex items-center space-x-2">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>上传培训资料</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="card-business rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-book text-blue-600 mr-2"></i>
+                            培训资料分类
+                        </h3>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-300 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-file-pdf text-red-500"></i>
+                                <span class="text-sm font-medium text-slate-700">AEO认证标准培训</span>
+                            </div>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">5份</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-300 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-file-video text-purple-500"></i>
+                                <span class="text-sm font-medium text-slate-700">内部审计培训视频</span>
+                            </div>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">3份</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-300 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-file-powerpoint text-orange-500"></i>
+                                <span class="text-sm font-medium text-slate-700">贸易安全培训PPT</span>
+                            </div>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">8份</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-300 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-file-alt text-blue-500"></i>
+                                <span class="text-sm font-medium text-slate-700">法规更新解读</span>
+                            </div>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">12份</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 card-business rounded-lg p-6">
+                    <h3 class="font-bold text-slate-800 mb-4 flex items-center">
+                        <i class="fas fa-upload text-emerald-600 mr-2"></i>
+                        上传端口
+                    </h3>
+                    <div class="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-blue-400 hover:bg-slate-50 transition-all cursor-pointer" onclick="uploadTrainingDoc()">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-cloud-upload-alt text-blue-600 text-2xl"></i>
+                        </div>
+                        <h4 class="font-medium text-slate-700 mb-2">点击或拖拽上传培训资料</h4>
+                        <p class="text-sm text-slate-500 mb-4">支持 PDF、PPT、Word、MP4 等格式</p>
+                        <div class="flex justify-center space-x-2 text-xs text-slate-400">
+                            <span><i class="fas fa-check text-emerald-500 mr-1"></i>最大 100MB</span>
+                            <span>|</span>
+                            <span><i class="fas fa-check text-emerald-500 mr-1"></i>自动分类归档</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <h4 class="font-medium text-slate-700 mb-3">最近上传</h4>
+                        <div class="space-y-2" id="trainingFileList">
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-file-pdf text-red-500 text-lg"></i>
+                                    <div>
+                                        <p class="text-sm font-medium text-slate-700">2026年AEO认证标准解读.pdf</p>
+                                        <p class="text-xs text-slate-500">上传时间: 2026-04-10 | 大小: 2.4MB</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="p-2 text-slate-400 hover:text-blue-600 transition-colors">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="p-2 text-slate-400 hover:text-red-600 transition-colors" onclick="deleteTrainingFile(this)">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-file-powerpoint text-orange-500 text-lg"></i>
+                                    <div>
+                                        <p class="text-sm font-medium text-slate-700">内部控制制度培训.pptx</p>
+                                        <p class="text-xs text-slate-500">上传时间: 2026-04-08 | 大小: 5.1MB</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="p-2 text-slate-400 hover:text-blue-600 transition-colors">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="p-2 text-slate-400 hover:text-red-600 transition-colors" onclick="deleteTrainingFile(this)">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-business rounded-lg p-6">
+                <h3 class="font-bold text-slate-800 mb-4">功能规划</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 text-center">
+                        <i class="fas fa-chalkboard-teacher text-blue-600 text-2xl mb-2"></i>
+                        <p class="font-medium text-slate-700 text-sm">在线课程</p>
+                        <p class="text-xs text-slate-500 mt-1">视频学习平台</p>
+                        <span class="inline-block mt-2 text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">开发中</span>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 text-center">
+                        <i class="fas fa-clipboard-check text-emerald-600 text-2xl mb-2"></i>
+                        <p class="font-medium text-slate-700 text-sm">考试认证</p>
+                        <p class="text-xs text-slate-500 mt-1">在线考核系统</p>
+                        <span class="inline-block mt-2 text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">开发中</span>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 text-center">
+                        <i class="fas fa-certificate text-amber-600 text-2xl mb-2"></i>
+                        <p class="font-medium text-slate-700 text-sm">证书管理</p>
+                        <p class="text-xs text-slate-500 mt-1">培训证书发放</p>
+                        <span class="inline-block mt-2 text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">开发中</span>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 text-center">
+                        <i class="fas fa-chart-bar text-purple-600 text-2xl mb-2"></i>
+                        <p class="font-medium text-slate-700 text-sm">培训统计</p>
+                        <p class="text-xs text-slate-500 mt-1">学习数据分析</p>
+                        <span class="inline-block mt-2 text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">开发中</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // 全局状态
+        let currentAssessmentType = 'advanced';
+        let assessmentAnswers = {};
+        let currentStandardType = 'advanced';
+
+        // 完整问卷题库（上一版本）
+        const questionBank = {
+            advanced: {
+                internal: [
+                    { id: 'int1', text: '企业是否建立完善的组织架构，明确进出口业务职责分工？', score: 12.5 },
+                    { id: 'int2', text: '是否建立并有效执行进出口业务单证复核制度？', score: 12.5 },
+                    { id: 'int3', text: '信息系统是否具备记录、查询、追溯进出口活动功能？', score: 12.5 },
+                    { id: 'int4', text: '是否建立内部审计制度并定期开展审计？', score: 12.5 },
+                    { id: 'int5', text: '是否建立改进机制并对发现的问题及时整改？', score: 12.5 },
+                    { id: 'int6', text: '是否对进出口业务人员进行定期培训？', score: 12.5 },
+                    { id: 'int7', text: '是否建立并执行数据安全管理制度？', score: 12.5 },
+                    { id: 'int8', text: '是否建立危机管理应急机制？', score: 12.5 }
+                ],
+                finance: [
+                    { id: 'fin1', text: '企业资产负债率是否低于95%（生产型）或70%（贸易型）？', score: 25 },
+                    { id: 'fin2', text: '是否具备偿债能力（现金流动负债比率达标）？', score: 25 },
+                    { id: 'fin3', text: '是否具备盈利能力（主营业务利润率达标）？', score: 25 },
+                    { id: 'fin4', text: '会计信息是否真实、完整、规范？', score: 25 }
+                ],
+                compliance: [
+                    { id: 'com1', text: '企业法定代表人及高管人员是否有犯罪记录？', score: 16.67, reverse: true },
+                    { id: 'com2', text: '近2年内是否有违反海关监管规定被处罚金额超3万元的行为？', score: 16.67, reverse: true },
+                    { id: 'com3', text: '近2年内是否拖欠应缴税款或罚款？', score: 16.67, reverse: true },
+                    { id: 'com4', text: '近2年内是否被海关认定为失信企业？', score: 16.67, reverse: true },
+                    { id: 'com5', text: '是否按规定报送企业信息及年度报告？', score: 16.67 },
+                    { id: 'com6', text: '是否按规定办理海关注册登记及变更手续？', score: 16.67 }
+                ],
+                security: [
+                    { id: 'sec1', text: '企业经营场所是否具备安全管控措施？', score: 12.5 },
+                    { id: 'sec2', text: '是否建立人员安全管理制度（入职审查、离职管控）？', score: 12.5 },
+                    { id: 'sec3', text: '是否对商业伙伴进行贸易安全评估？', score: 12.5 },
+                    { id: 'sec4', text: '货物收发及运输过程是否有安全管控措施？', score: 12.5 },
+                    { id: 'sec5', text: '集装箱及运输工具是否实施安全检查？', score: 12.5 },
+                    { id: 'sec6', text: '是否建立并执行封条及运输工具安全管理制度？', score: 12.5 },
+                    { id: 'sec7', text: '是否建立危机管理应急预案并定期演练？', score: 12.5 },
+                    { id: 'sec8', text: '是否开展贸易安全意识培训？', score: 12.5 }
+                ]
+            },
+            certified: {
+                internal: [
+                    { id: 'int_c1', text: '企业是否建立基本的组织架构？', score: 25 },
+                    { id: 'int_c2', text: '是否建立进出口业务基本管理制度？', score: 25 },
+                    { id: 'int_c3', text: '是否具备基本的单证管理能力？', score: 25 },
+                    { id: 'int_c4', text: '是否建立基本的内部监督机制？', score: 25 }
+                ],
+                finance: [
+                    { id: 'fin_c1', text: '企业是否具备基本的财务制度？', score: 50 },
+                    { id: 'fin_c2', text: '会计账簿是否真实、完整？', score: 50 }
+                ],
+                compliance: [
+                    { id: 'com_c1', text: '近1年内是否有走私犯罪行为？', score: 33.33, reverse: true },
+                    { id: 'com_c2', text: '近1年内是否有严重违反海关监管规定行为？', score: 33.33, reverse: true },
+                    { id: 'com_c3', text: '是否按规定办理海关手续？', score: 33.33 }
+                ],
+                security: [
+                    { id: 'sec_c1', text: '企业经营场所是否有基本安全措施？', score: 25 },
+                    { id: 'sec_c2', text: '是否建立基本的人员管理制度？', score: 25 },
+                    { id: 'sec_c3', text: '货物及运输是否有基本安全管控？', score: 25 },
+                    { id: 'sec_c4', text: '是否建立基本的危机应对机制？', score: 25 }
+                ]
+            }
+        };
+
+        // 完整认证标准数据（上一版本）
+        const standardsData = {
+            advanced: {
+                internal: {
+                    title: '内部控制',
+                    icon: 'sitemap',
+                    color: 'blue',
+                    items: [
+                        { name: '组织架构控制', desc: '建立进出口业务组织架构，明确职责分工', status: '符合' },
+                        { name: '单证控制', desc: '建立进出口单证复核纠错制度，确保真实准确', status: '符合' },
+                        { name: '信息系统控制', desc: '建立信息管理系统，数据存储3年以上', status: '符合' },
+                        { name: '内部审计控制', desc: '每年至少内审1次，建立改进机制', status: '符合' },
+                        { name: '数据安全', desc: '建立数据安全管理制度，防止信息泄露', status: '符合' }
+                    ]
+                },
+                finance: {
+                    title: '财务状况',
+                    icon: 'chart-line',
+                    color: 'emerald',
+                    items: [
+                        { name: '资产负债率', desc: '生产型企业≤95%，非生产型企业≤70%', status: '符合' },
+                        { name: '现金流动负债比率', desc: '生产型企业≥-10%，非生产型企业≥5%', status: '符合' },
+                        { name: '主营业务利润率', desc: '生产型企业≥0%，非生产型企业≥2%', status: '符合' },
+                        { name: '财务规范', desc: '会计资料真实、完整、规范', status: '符合' }
+                    ]
+                },
+                compliance: {
+                    title: '守法规范',
+                    icon: 'balance-scale',
+                    color: 'violet',
+                    items: [
+                        { name: '人员守法', desc: '法定代表人及高管无犯罪记录', status: '符合' },
+                        { name: '企业守法', desc: '近2年无走私罪、超3万元处罚', status: '符合' },
+                        { name: '税款缴纳', desc: '近2年无拖欠税款及罚没款项', status: '符合' },
+                        { name: '管理规范', desc: '按规定报送信息、办理注册变更', status: '符合' }
+                    ]
+                },
+                security: {
+                    title: '贸易安全',
+                    icon: 'shield-alt',
+                    color: 'amber',
+                    items: [
+                        { name: '场所安全', desc: '经营场所具备安全管控措施', status: '符合' },
+                        { name: '进入安全', desc: '建立人员及车辆进入管控措施', status: '符合' },
+                        { name: '人员安全', desc: '建立员工入职审查及离职管控', status: '符合' },
+                        { name: '商业伙伴安全', desc: '评估商业伙伴贸易安全资质', status: '符合' },
+                        { name: '货物安全', desc: '建立货物收发及运输安全管控', status: '符合' },
+                        { name: '集装箱安全', desc: '建立集装箱检查及封条管理', status: '符合' },
+                        { name: '运输工具安全', desc: '建立运输工具安全管控措施', status: '符合' },
+                        { name: '危机管理', desc: '建立应急预案并定期演练', status: '符合' }
+                    ]
+                }
+            },
+            certified: {
+                internal: {
+                    title: '内部控制（简化）',
+                    icon: 'sitemap',
+                    color: 'blue',
+                    items: [
+                        { name: '基本组织架构', desc: '建立基本组织架构及职责分工', status: '符合' },
+                        { name: '基本单证管理', desc: '具备基本的单证管理能力', status: '符合' }
+                    ]
+                },
+                finance: {
+                    title: '财务状况（简化）',
+                    icon: 'chart-line',
+                    color: 'emerald',
+                    items: [
+                        { name: '基本财务制度', desc: '建立基本财务会计制度', status: '符合' },
+                        { name: '会计资料真实', desc: '会计资料真实、完整、合法', status: '符合' }
+                    ]
+                },
+                compliance: {
+                    title: '守法规范（简化）',
+                    icon: 'balance-scale',
+                    color: 'violet',
+                    items: [
+                        { name: '无严重违法', desc: '近1年无走私犯罪及严重违规', status: '符合' },
+                        { name: '手续完备', desc: '按规定办理海关注册及手续', status: '符合' }
+                    ]
+                },
+                security: {
+                    title: '贸易安全（简化）',
+                    icon: 'shield-alt',
+                    color: 'amber',
+                    items: [
+                        { name: '基本场所安全', desc: '经营场所有基本安全措施', status: '符合' },
+                        { name: '基本人员管理', desc: '建立基本的人员管理制度', status: '符合' },
+                        { name: '基本货物安全', desc: '货物及运输有基本安全管控', status: '符合' }
+                    ]
+                }
+            }
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAssessmentQuestions();
+            loadStandards('advanced');
+            initCharts();
+        });
+
+        // 模块切换
+        function showModule(moduleId) {
+            document.querySelectorAll('.module-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            const targetModule = document.getElementById(moduleId);
+            if (targetModule) {
+                targetModule.classList.add('active');
+            }
+            
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            const navButtons = document.querySelectorAll('.nav-item');
+            navButtons.forEach(btn => {
+                if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(moduleId)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // 首页快捷导航
+        function navigateTo(moduleId) {
+            showModule(moduleId);
+        }
+
+        // 认证标准切换
+        function switchStandardType(type) {
+            currentStandardType = type;
+            const btnAdvanced = document.getElementById('stdBtnAdvanced');
+            const btnCertified = document.getElementById('stdBtnCertified');
+            
+            if (type === 'advanced') {
+                btnAdvanced.className = 'px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-medium transition-all shadow-md';
+                btnCertified.className = 'px-4 py-2 bg-white text-slate-600 border border-slate-300 rounded-lg text-sm font-medium transition-all hover:bg-slate-50';
+            } else {
+                btnAdvanced.className = 'px-4 py-2 bg-white text-slate-600 border border-slate-300 rounded-lg text-sm font-medium transition-all hover:bg-slate-50';
+                btnCertified.className = 'px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-medium transition-all shadow-md';
+            }
+            
+            loadStandards(type);
+        }
+
+        function loadStandards(type) {
+            const container = document.getElementById('standardsContainer');
+            if (!container) return;
+            
+            const data = standardsData[type];
+            let html = '';
+            
+            Object.keys(data).forEach(key => {
+                const dim = data[key];
+                const colorMap = {
+                    blue: 'border-blue-500',
+                    emerald: 'border-emerald-500',
+                    violet: 'border-violet-500',
+                    amber: 'border-amber-500'
+                };
+                
+                html += `
+                    <div class="card-business rounded-lg overflow-hidden border-t-4 ${colorMap[dim.color]}">
+                        <div class="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 flex items-center">
+                                <i class="fas fa-${dim.icon} text-${dim.color}-500 mr-2"></i>
+                                ${dim.title}
+                            </h3>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded">${dim.items.length}项</span>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            ${dim.items.map((item, idx) => `
+                                <div class="group p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-${dim.color}-300 transition-all" id="std_${type}_${key}_${idx}">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <h4 class="font-medium text-slate-800 text-sm">${item.name}</h4>
+                                        <div class="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button onclick="editStandardItem('${type}', '${key}', ${idx})" class="p-1 text-slate-400 hover:text-blue-600" title="编辑">
+                                                <i class="fas fa-edit text-xs"></i>
+                                            </button>
+                                            <button onclick="deleteStandardItem('${type}', '${key}', ${idx})" class="p-1 text-slate-400 hover:text-red-600" title="删除">
+                                                <i class="fas fa-trash-alt text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mb-2">${item.desc}</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs ${item.status === '符合' ? 'text-emerald-600 bg-emerald-50' : 'text-amber-600 bg-amber-50'} px-2 py-0.5 rounded border border-opacity-20">
+                                            ${item.status}
+                                        </span>
+                                        <button onclick="uploadStandardFile('${type}', '${key}', ${idx})" class="text-xs text-slate-400 hover:text-slate-600 flex items-center">
+                                            <i class="fas fa-paperclip mr-1"></i>附件
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="p-3 border-t border-slate-100 bg-slate-50">
+                            <button onclick="addStandardItem('${type}', '${key}')" class="w-full py-2 border-2 border-dashed border-slate-300 rounded text-sm text-slate-500 hover:border-${dim.color}-400 hover:text-${dim.color}-600 transition-all flex items-center justify-center">
+                                <i class="fas fa-plus mr-2"></i>添加标准项
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function editStandardItem(type, dim, idx) {
+            const item = standardsData[type][dim].items[idx];
+            const newName = prompt('标准名称:', item.name);
+            const newDesc = prompt('标准描述:', item.desc);
+            if (newName && newDesc) {
+                item.name = newName;
+                item.desc = newDesc;
+                loadStandards(type);
+            }
+        }
+
+        function deleteStandardItem(type, dim, idx) {
+            if (confirm('确定删除此标准项吗？')) {
+                standardsData[type][dim].items.splice(idx, 1);
+                loadStandards(type);
+            }
+        }
+
+        function addStandardItem(type, dim) {
+            const name = prompt('请输入标准名称:');
+            const desc = prompt('请输入标准描述:');
+            if (name && desc) {
+                standardsData[type][dim].items.push({
+                    name: name,
+                    desc: desc,
+                    status: '待评估'
+                });
+                loadStandards(type);
+            }
+        }
+
+        function uploadStandardFile(type, dim, idx) {
+            alert('上传附件功能：支持PDF、Word、图片等格式，用于存储该标准项的证明材料。');
+        }
+
+        // 合规自评功能
+        function switchAssessmentType() {
+            currentAssessmentType = document.getElementById('assessmentType').value;
+            assessmentAnswers = {};
+            loadAssessmentQuestions();
+            updateProgress();
+        }
+
+        function loadAssessmentQuestions() {
+            const container = document.getElementById('questionnaireContainer');
+            if (!container) return;
+            
+            const questions = questionBank[currentAssessmentType];
+            
+            let html = '';
+            
+            // 内部控制
+            html += createQuestionSection('内部控制', 'blue', questions.internal);
+            // 财务状况
+            html += createQuestionSection('财务状况', 'emerald', questions.finance);
+            // 守法规范
+            html += createQuestionSection('守法规范', 'violet', questions.compliance);
+            // 贸易安全
+            html += createQuestionSection('贸易安全', 'amber', questions.security);
+            
+            container.innerHTML = html;
+        }
+
+        function createQuestionSection(title, color, questions) {
+            const colorMap = {
+                blue: 'border-blue-500 bg-blue-50 text-blue-800',
+                emerald: 'border-emerald-500 bg-emerald-50 text-emerald-800',
+                violet: 'border-violet-500 bg-violet-50 text-violet-800',
+                amber: 'border-amber-500 bg-amber-50 text-amber-800'
+            };
+            
+            return `
+                <div class="card-business rounded-lg overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 ${colorMap[color].split(' ')[2]} bg-opacity-30" style="background-color: var(--tw-bg-opacity, 1);">
+                        <h3 class="font-bold flex items-center">
+                            <i class="fas fa-cube mr-2"></i>
+                            ${title}
+                        </h3>
+                        <span class="text-sm font-medium ml-auto">${questions.length}项指标</span>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        ${questions.map((q, idx) => `
+                            <div class="assessment-question" id="q_${q.id}">
+                                <div class="flex items-start justify-between mb-3">
+                                    <p class="text-sm font-medium text-slate-700 flex-1 mr-4">
+                                        <span class="text-slate-400 mr-2">${idx + 1}.</span>
+                                        ${q.text}
+                                    </p>
+                                    <span class="text-xs text-slate-400 whitespace-nowrap">权重: ${q.score}%</span>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <button onclick="answerQuestion('${q.id}', true, ${q.score}, ${q.reverse || false})" 
+                                        class="flex-1 py-2 px-4 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 transition-all answer-btn" data-qid="${q.id}" data-ans="true">
+                                        <i class="fas fa-check mr-2"></i>符合
+                                    </button>
+                                    <button onclick="answerQuestion('${q.id}', false, ${q.score}, ${q.reverse || false})" 
+                                        class="flex-1 py-2 px-4 rounded-lg border border-slate-300 text-sm font-medium text-slate-600 hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-all answer-btn" data-qid="${q.id}" data-ans="false">
+                                        <i class="fas fa-times mr-2"></i>不符合
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerQuestion(qid, answer, score, isReverse) {
+            let actualScore = 0;
+            if (isReverse) {
+                actualScore = answer ? 0 : score;
+            } else {
+                actualScore = answer ? score : 0;
+            }
+            
+            assessmentAnswers[qid] = {
+                answer: answer,
+                score: actualScore,
+                maxScore: score
+            };
+            
+            document.querySelectorAll(`[data-qid="${q.id}"]`).forEach(btn => {
+                btn.classList.remove('bg-emerald-50', 'border-emerald-500', 'text-emerald-700', 'bg-red-50', 'border-red-500', 'text-red-700');
+                if (btn.dataset.ans === answer.toString()) {
+                    if (answer) {
+                        btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-700');
+                    } else {
+                        btn.classList.add('bg-red-50', 'border-red-500', 'text-red-700');
+                    }
+                }
+            });
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const questions = questionBank[currentAssessmentType];
+            let totalScore = 0;
+            let maxTotal = 0;
+            let answered = 0;
+            
+            const dimensions = ['internal', 'finance', 'compliance', 'security'];
+            const dimNames = { internal: 'Internal', finance: 'Finance', compliance: 'Compliance', security: 'Security' };
+            
+            dimensions.forEach(dim => {
+                let dimScore = 0;
+                let dimMax = 0;
+                let dimAnswered = 0;
+                
+                questions[dim].forEach(q => {
+                    dimMax += q.score;
+                    maxTotal += q.score;
+                    if (assessmentAnswers[q.id]) {
+                        dimScore += assessmentAnswers[q.id].score;
+                        dimAnswered++;
+                        answered++;
+                    }
+                });
+                
+                const progress = dimMax > 0 ? (dimScore / dimMax) * 100 : 0;
+                const bar = document.getElementById(`progressBar${dimNames[dim]}`);
+                const text = document.getElementById(`progress${dimNames[dim]}`);
+                if (bar) bar.style.width = `${progress}%`;
+                if (text) text.textContent = `${dimAnswered}/${questions[dim].length}`;
+                
+                totalScore += dimScore;
+            });
+            
+            const estimated = document.getElementById('estimatedScore');
+            if (estimated) estimated.textContent = Math.round(totalScore);
+        }
+
+        function submitAssessment() {
+            const totalQuestions = Object.values(questionBank[currentAssessmentType]).flat().length;
+            const answered = Object.keys(assessmentAnswers).length;
+            
+            if (answered < totalQuestions) {
+                alert(`请完成所有题目后再提交（已完成 ${answered}/${totalQuestions} 题）`);
+                return;
+            }
+            
+            const dimensions = ['internal', 'finance', 'compliance', 'security'];
+            const dimScores = {};
+            let totalScore = 0;
+            
+            dimensions.forEach(dim => {
+                let score = 0;
+                let max = 0;
+                questionBank[currentAssessmentType][dim].forEach(q => {
+                    if (assessmentAnswers[q.id]) {
+                        score += assessmentAnswers[q.id].score;
+                    }
+                    max += q.score;
+                });
+                dimScores[dim] = Math.round((score / max) * 100);
+                totalScore += dimScores[dim];
+            });
+            
+            const avgScore = Math.round(totalScore / 4);
+            
+            document.getElementById('mainScoreText').textContent = avgScore;
+            document.getElementById('mainScoreCircle').style.setProperty('--score', avgScore);
+            document.getElementById('navComplianceScore').textContent = `${avgScore}分`;
+            document.getElementById('navProgressBar').style.width = `${avgScore}%`;
+            
+            document.getElementById('scoreInternal').textContent = dimScores.internal;
+            document.getElementById('barInternal').style.width = `${dimScores.internal}%`;
+            document.getElementById('scoreFinance').textContent = dimScores.finance;
+            document.getElementById('barFinance').style.width = `${dimScores.finance}%`;
+            document.getElementById('scoreCompliance').textContent = dimScores.compliance;
+            document.getElementById('barCompliance').style.width = `${dimScores.compliance}%`;
+            document.getElementById('scoreSecurity').textContent = dimScores.security;
+            document.getElementById('barSecurity').style.width = `${dimScores.security}%`;
+            
+            alert(`评估完成！\n\n综合得分: ${avgScore}分\n内部控制: ${dimScores.internal}分\n财务状况: ${dimScores.finance}分\n守法规范: ${dimScores.compliance}分\n贸易安全: ${dimScores.security}分\n\n已同步至系统首页展示。`);
+            
+            showModule('dashboard');
+        }
+
+        function resetAssessment() {
+            if (confirm('确定要重置所有答案吗？')) {
+                assessmentAnswers = {};
+                loadAssessmentQuestions();
+                updateProgress();
+            }
+        }
+
+        // 供应商查询
+        function querySupplier() {
+            const query = document.getElementById('supplierQuery').value;
+            if (!query) {
+                alert('请输入企业名称或统一社会信用代码');
+                return;
+            }
+            document.getElementById('supplierResult').classList.remove('hidden');
+        }
+
+        // 任务管理
+        function createTask() {
+            alert('新建任务:\n\n1. 关务部门填写任务内容\n2. 选择执行部门\n3. 系统自动触发三级审核流程');
+        }
+
+        // 制度文件
+        function uploadDocument() {
+            alert('上传制度文件:\n支持PDF、Word、Excel格式\n自动按年份和维度分类归档');
+        }
+
+        function filterDocs(type) {
+            alert(`已筛选: ${type === 'internal' ? '内部控制制度' : type === 'trade' ? '贸易安全制度' : type === 'finance' ? '财务指标档案' : '培训记录档案'}\n\n显示相关文件列表...`);
+        }
+
+        function saveFinanceData() {
+            alert('财务指标数据已保存\n\n系统将自动计算:\n- 偿债能力达标情况\n- 盈利能力达标情况\n- 生成财务状况评估报告');
+        }
+
+        // 培训中心上传功能
+        function uploadTrainingDoc() {
+            const fileName = prompt('请输入培训资料名称（包含扩展名，如：培训手册.pdf）:');
+            if (fileName) {
+                const list = document.getElementById('trainingFileList');
+                const newFile = document.createElement('div');
+                newFile.className = 'flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200';
+                
+                const iconClass = fileName.endsWith('.pdf') ? 'text-red-500' : 
+                                 fileName.endsWith('.pptx') ? 'text-orange-500' : 
+                                 fileName.endsWith('.mp4') ? 'text-purple-500' : 'text-blue-500';
+                const icon = fileName.endsWith('.pdf') ? 'fa-file-pdf' : 
+                            fileName.endsWith('.pptx') ? 'fa-file-powerpoint' : 
+                            fileName.endsWith('.mp4') ? 'fa-file-video' : 'fa-file';
+                
+                newFile.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <i class="fas ${icon} ${iconClass} text-lg"></i>
+                        <div>
+                            <p class="text-sm font-medium text-slate-700">${fileName}</p>
+                            <p class="text-xs text-slate-500">上传时间: ${new Date().toISOString().split('T')[0]} | 大小: 待计算</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="p-2 text-slate-400 hover:text-blue-600 transition-colors">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-red-600 transition-colors" onclick="deleteTrainingFile(this)">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+                list.insertBefore(newFile, list.firstChild);
+                alert(`培训资料 "${fileName}" 上传成功！\n\n已自动分类归档至相应培训类别。`);
+            }
+        }
+
+        function deleteTrainingFile(btn) {
+            if (confirm('确定删除此培训资料吗？')) {
+                btn.closest('.flex').remove();
+            }
+        }
+
+        // 法律法规管理
+        function uploadCustomLaw() {
+            const name = prompt('请输入法规名称:');
+            if (name) {
+                const list = document.getElementById('customLawsList');
+                const newItem = document.createElement('div');
+                newItem.className = 'card-business rounded-lg p-4 flex items-center justify-between group';
+                newItem.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-red-50 rounded flex items-center justify-center">
+                            <i class="fas fa-file-pdf text-red-500"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-slate-700 text-sm">${name}</p>
+                            <p class="text-xs text-slate-500">上传时间: ${new Date().toISOString().split('T')[0]} | 自定义文件</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-1.5 text-slate-400 hover:text-blue-600">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteCustomLaw(this)" class="p-1.5 text-slate-400 hover:text-red-600">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+                list.insertBefore(newItem, list.firstChild);
+            }
+        }
+
+        function deleteCustomLaw(btn) {
+            if (confirm('确定删除此法规文件吗？')) {
+                btn.closest('.card-business').remove();
+            }
+        }
+
+        function viewLawDetail(lawId) {
+            alert('查看法规详情：\n\n海关总署令第282号\n《中华人民共和国海关注册登记和备案企业信用管理办法》\n\n主要内容包括：\n1. 信用等级分类（高级认证、认证、一般、失信）\n2. 认证标准及程序\n3. 信用修复机制\n4. 差异化管理措施\n5. AEO国际互认');
+        }
+
+        // 法人切换
+        function switchEntity() {
+            const select = document.getElementById('legalEntitySelect');
+            const entity = select.options[select.selectedIndex].text;
+            
+            const btn = event.currentTarget;
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            
+            setTimeout(() => {
+                btn.innerHTML = original;
+                alert(`已切换至: ${entity}\n\n系统已自动刷新：\n- 企业基础信息\n- 进出口统计数据\n- 关联的任务与审计记录\n- 制度文件权限`);
+            }, 600);
+        }
+
+        // 图表初始化
+        function initCharts() {
+            const tradeCtx = document.getElementById('tradeChart');
+            const countryCtx = document.getElementById('countryChart');
+            
+            if (tradeCtx) {
+                new Chart(tradeCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['2025Q1', '2025Q2', '2025Q3', '2025Q4', '2026Q1'],
+                        datasets: [{
+                            label: '进口额(万美元)',
+                            data: [5200, 5800, 6100, 5900, 6200],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: '出口额(万美元)',
+                            data: [4800, 5100, 5300, 5500, 5800],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+            
+            if (countryCtx) {
+                new Chart(countryCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['欧盟', '美国', '东盟', '日韩', '其他'],
+                        datasets: [{
+                            data: [35, 28, 20, 12, 5],
+                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#6b7280']
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+        }
+
+        // 企业信息编辑
+        function editEnterprise() {
+            const currentDesc = document.getElementById('enterpriseDesc').innerText;
+            const newDesc = prompt('编辑企业简介:', currentDesc);
+            if (newDesc) {
+                document.getElementById('enterpriseDesc').innerText = newDesc;
+                alert('企业信息已更新');
+            }
+        }
+    </script>
+</body>
+</html>
